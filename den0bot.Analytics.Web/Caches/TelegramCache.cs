@@ -48,14 +48,17 @@ namespace den0bot.Analytics.Web.Caches
 			if (cache.Contains(cacheKey))
 				return cache[cacheKey] as User;
 
-			if (chatId == null || nullCache.Contains(cacheKey))
+			if (chatId == null)
+				return await GetUserFromDatabase(userId);
+
+			if (nullCache.Contains(cacheKey))
 				return null;
 
 			try
 			{
 				await using var db = new AnalyticsDatabase();
 
-				var tgUser = (await client.GetChatMember(chatId, (int)userId)).User;
+				var tgUser = (await client.GetChatMember(chatId, userId)).User;
 				var dbUser = await db.Users.FirstOrDefaultAsync(x => x.Id == userId);
 				if (dbUser != null)
 				{
@@ -84,20 +87,24 @@ namespace den0bot.Analytics.Web.Caches
 			catch (Exception e)
 			{
 				logger.LogWarning(e, "Failed to GetUser");
-				await using var db = new AnalyticsDatabase();
 
-				var dbUser = await db.Users.FirstOrDefaultAsync(x => x.Id == userId);
-				if (dbUser != null)
-				{
-					cache.Add(cacheKey, dbUser, DateTimeOffset.Now.AddHours(1));
-				}
-				else
-				{
+				var dbUser = await GetUserFromDatabase(userId);
+				if (dbUser == null)
 					nullCache.Add(cacheKey, cacheKey, DateTimeOffset.Now.AddHours(1));
-				}
 
 				return dbUser;
 			}
+		}
+
+		private async Task<User?> GetUserFromDatabase(long userId)
+		{
+			await using var db = new AnalyticsDatabase();
+
+			var dbUser = await db.Users.FirstOrDefaultAsync(x => x.Id == userId);
+			if (dbUser != null)
+				cache.Add($"user_{userId}", dbUser, DateTimeOffset.Now.AddHours(1)); // keep db data cached for a short time
+
+			return dbUser;
 		}
 
 		public async Task<ChatFullInfo?> GetChat(long chatId)
@@ -168,7 +175,7 @@ namespace den0bot.Analytics.Web.Caches
 
 			try
 			{
-				var avatarId = await client.GetUserProfilePhotos((int)userId, 0, 1);
+				var avatarId = await client.GetUserProfilePhotos(userId, 0, 1);
 				if (avatarId.Photos.Length > 0)
 					await DownloadTelegramFile(avatarId.Photos[0][0].FileId, avatarLocalPath);
 
