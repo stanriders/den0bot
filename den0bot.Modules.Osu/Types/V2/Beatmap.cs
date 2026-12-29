@@ -67,25 +67,25 @@ namespace den0bot.Modules.Osu.Types.V2
 				case "osu":
 					return
 						$"{fullName}" +
-						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
+						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(mods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
 						$"⭕️ | <b>CS:</b> {difficulty.CircleSize:N2} | <b>AR:</b> {difficulty.ApproachRate:N2} | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
 				case "taiko":
 					return
 						$"{fullName}" +
-						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
+						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(mods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
 						$"🥁 | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
 				case "fruits":
 					return
 						$"{fullName}" +
-						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
+						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(mods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
 						$"🍎 | <b>CS:</b> {difficulty.CircleSize:N2} | <b>AR:</b> {difficulty.ApproachRate:N2} | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
 				case "mania":
 					return
 						$"{fullName}" +
-						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
+						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(mods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
 						$"🎹 | <b>Keys:</b> {CircleSize:N0} | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
 				default:
