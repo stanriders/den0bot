@@ -8,8 +8,6 @@ namespace den0bot.Modules.Osu.Util
 	{
 		public class ConfigFile
 		{
-			// https://osu.ppy.sh/p/api
-			public string osuToken { get; set; } = null!;
 			public string osuClientId { get; set; } = null!;
 			public string osuClientSecret { get; set; } = null!;
 
