@@ -154,13 +154,16 @@ namespace den0bot.Modules.Osu
 
 			// beatmap id regex can parse link as part of a complex message so we dont need to clean it up beforehand
 			var msgText = message.Text!;
-			if (message.ReplyToMessage?.Text != null)
+			if (message.ReplyToMessage != null)
 			{
-				var sentMap = ChatBeatmapCache.GetSentMap(message.ReplyToMessage.MessageId);
-				if (sentMap?.BeatmapId is not null)
+				// maps are sent as photos so they only have a caption
+				var replyText = message.ReplyToMessage.Text ?? message.ReplyToMessage.Caption;
+
+				var sentMap = ChatBeatmapCache.GetSentMap(message.Chat.Id, message.ReplyToMessage.MessageId);
+				if (sentMap != null)
 					mapId = sentMap.BeatmapId;
-				else if (message.ReplyToMessage.Text.Contains(".ppy.sh"))
-					msgText = message.ReplyToMessage.Text;
+				else if (replyText != null && replyText.Contains(".ppy.sh"))
+					msgText = replyText;
 			}
 
 			var msgSplit = msgText.Split(' ').ToList();
