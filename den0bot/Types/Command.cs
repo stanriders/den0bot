@@ -58,17 +58,23 @@ namespace den0bot.Types
 
 		private async Task<bool> IsAllowedAsync(Message message)
 		{
-			var from = message.From?.Username;
-
 			// owner can run any commands
-			if (from == Config.Params.OwnerUsername)
+			var ownerUsername = Config.Params.OwnerUsername;
+			if (!string.IsNullOrEmpty(ownerUsername) && message.From?.Username == ownerUsername)
 				return true;
 
 			if (IsOwnerOnly)
-				return from == Config.Params.OwnerUsername;
+				return false;
 
 			if (IsAdminOnly)
-				return (await API.GetAdmins(message.Chat.Id)).Any(x => x.User.Username == from);
+			{
+				if (message.From == null)
+					return false;
+
+				// can be null if request failed or if it's a private chat
+				var admins = await API.GetAdmins(message.Chat.Id);
+				return admins != null && admins.Any(x => x.User.Id == message.From.Id);
+			}
 
 			return true;
 		}
