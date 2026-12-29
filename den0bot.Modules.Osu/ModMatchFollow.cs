@@ -40,7 +40,7 @@ namespace den0bot.Modules.Osu
 
 		private readonly int update_time = 1; //seconds
 
-		public ModMatchFollow(ILogger<IModule> logger) : base(logger)
+		public ModMatchFollow(ILogger<ModMatchFollow> logger) : base(logger)
 		{
 			AddCommands(new [] 
 			{

@@ -23,10 +23,8 @@ using File = System.IO.File;
 
 namespace den0bot.Modules.Osu
 {
-	public class ModBeatmap : OsuModule, IReceiveAllMessages, IReceiveCallbacks
+	public class ModBeatmap(ILogger<ModBeatmap> logger) : OsuModule(logger), IReceiveAllMessages, IReceiveCallbacks
 	{
-		private readonly ILogger<IModule> logger;
-
 		private readonly InlineKeyboardMarkup buttons = new(
 			new[] {new InlineKeyboardButton("Preview") {CallbackData = "preview"},}
 		);
@@ -173,11 +171,6 @@ namespace den0bot.Modules.Osu
 					ChatBeatmapCache.StoreLastMap(chatId, cachedBeatmap);
 				}
 			}
-		}
-
-		public ModBeatmap(ILogger<IModule> logger) : base(logger)
-		{
-			this.logger = logger;
 		}
 	}
 }

@@ -22,11 +22,11 @@ namespace den0bot.Modules.Osu
 {
 	public class ModRecentScores : OsuModule
 	{
-		private readonly ILogger<IModule> logger;
+		private readonly ILogger<ModRecentScores> logger;
 		private const int recent_amount = 5;
 		private const int score_amount = 5;
 
-		public ModRecentScores(ILogger<IModule> logger) : base(logger)
+		public ModRecentScores(ILogger<ModRecentScores> logger) : base(logger)
 		{
 			this.logger = logger;
 			AddCommands(new[]

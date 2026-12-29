@@ -21,7 +21,7 @@ namespace den0bot.Modules.Osu
 		private const double check_interval = 1.0; // minutes
 		private const int default_score_amount = 3;
 
-		public ModYoutube(ILogger<IModule> logger) : base(logger)
+		public ModYoutube(ILogger<ModYoutube> logger) : base(logger)
 		{
 			AddCommands(new []
 			{

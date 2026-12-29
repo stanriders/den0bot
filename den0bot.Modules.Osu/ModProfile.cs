@@ -20,16 +20,13 @@ namespace den0bot.Modules.Osu
 	public class ModProfile : OsuModule, IReceiveAllMessages
 	{
 		private readonly int topscores_to_show = 5;
-		public ModProfile(ILogger<IModule> logger) : base(logger)
+		public ModProfile(ILogger<ModProfile> logger) : base(logger)
 		{
-			AddCommands(new []
+			AddCommand(new Command
 			{
-				new Command
-				{
-					Name = "profile",
-					ActionAsync = GetProfile,
-					ParseMode = ParseMode.Html
-				}
+				Name = "profile",
+				ActionAsync = GetProfile,
+				ParseMode = ParseMode.Html
 			});
 		}
 

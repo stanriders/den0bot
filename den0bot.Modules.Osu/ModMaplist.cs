@@ -25,7 +25,7 @@ namespace den0bot.Modules.Osu
 
 		private bool isEnabled;
 
-		public ModMaplist(ILogger<IModule> logger) : base(logger)
+		public ModMaplist(ILogger<ModMaplist> logger) : base(logger)
 		{
 			AddCommand(new Command
 			{
