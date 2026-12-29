@@ -17,7 +17,7 @@
 			<td><a href="/chat/@chat.Id" class="text-body text-decoration-none"><img src="@chat.Avatar" width="24px" class="border border-secondary rounded-circle" /> @chat.Name</a></td>
 			<td>@chat.Messages</td>
 			<td>@chat.Voices</td>
-			<td>@chat.LastMessageTime?.ToString(CultureInfo.InvariantCulture)</td>
+			<td><span data-time="@chat.LastMessageUnixTime">@chat.LastMessageTime?.ToString(CultureInfo.InvariantCulture)</span></td>
 		</tr>
 	}
 	</tbody>
@@ -90,6 +90,7 @@
 							title: 'Last message time',
 							field: 'lastmsgtime',
 							sortable: true,
+							sorter: (a, b) => $(a).data('time') - $(b).data('time'),
 							align: 'center'
 						}
 					]

@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2024 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 
 namespace den0bot.Analytics.Web.Models
@@ -15,6 +15,7 @@ namespace den0bot.Analytics.Web.Models
 				public long Stickers { get; set; }
 				public long Voices { get; set; }
 				public string? LastMessageTime { get; set; }
+				public long LastMessageUnixTime { get; set; }
 				public long Id { get; set; }
 			}
 

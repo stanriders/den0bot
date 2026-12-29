@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2024 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -178,7 +178,8 @@ namespace den0bot.Analytics.Web.Controllers
 						Messages = chat.Messages - chat.Commands,
 						Stickers = chat.Stickers,
 						Voices = chat.Voices,
-						LastMessageTime = TimeAgo(new DateTime(chat.LastMessageTimestamp))
+						LastMessageTime = TimeAgo(new DateTime(chat.LastMessageTimestamp)),
+						LastMessageUnixTime = new DateTimeOffset(chat.LastMessageTimestamp, TimeSpan.Zero).ToUnixTimeSeconds()
 					});
 				}
 
@@ -369,16 +370,12 @@ namespace den0bot.Analytics.Web.Controllers
 			{
 				case var _ when span.Days > 365:
 				{
-					int years = (span.Days / 365);
-					if (span.Days % 365 != 0)
-						years += 1;
+					int years = (int)Math.Round(span.Days / 365.0);
 					return $"about {years} {(years == 1 ? "year" : "years")} ago";
 				}
 				case var _ when span.Days > 30:
 				{
-					int months = (span.Days / 30);
-					if (span.Days % 31 != 0)
-						months += 1;
+					int months = (int)Math.Round(span.Days / 30.4);
 					return $"about {months} {(months == 1 ? "month" : "months")} ago";
 				}
 
