@@ -1,4 +1,4 @@
-// den0bot (c) StanR 2025 - MIT License
+// den0bot (c) StanR 2026 - MIT License
 using System.Linq;
 using Telegram.Bot.Types;
 using System.Threading.Tasks;
@@ -10,9 +10,9 @@ namespace den0bot.Modules
 {
 	internal class ModVxtwitter(ILogger<IModule> logger) : IModule(logger), IReceiveAllMessages
 	{
-		private readonly Regex twitterRegex = new(@".+\/\/(?>twitter|x)\.com\/(.+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-		private readonly Regex instagramRegex = new(@".+\/\/(?>www\.)?instagram\.com\/(.+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-		private readonly Regex tiktokRegex = new(@".+\/\/(?>\w+\.)?tiktok\.com\/.+$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		private readonly Regex twitterRegex = new(@"https?:\/\/(?>(?:www|mobile)\.)?(?>twitter|x)\.com\/(\S+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		private readonly Regex instagramRegex = new(@"https?:\/\/(?>www\.)?instagram\.com\/(\S+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		private readonly Regex tiktokRegex = new(@"https?:\/\/((?>\w+\.)?)tiktok\.com\/(\S+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 		public async Task ReceiveMessage(Message message)
 		{
