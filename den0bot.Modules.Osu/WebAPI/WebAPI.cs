@@ -26,11 +26,11 @@ namespace den0bot.Modules.Osu.WebAPI
 
 		private static async Task<TIn?> V2ApiRequest<TIn, TOut>(Request<TIn, TOut> request)
 		{
-			await RefreshToken();
-
-			if (v2AccessToken != null)
+			try
 			{
-				try
+				await RefreshToken();
+
+				if (v2AccessToken != null)
 				{
 					string json;
 
@@ -41,11 +41,12 @@ namespace den0bot.Modules.Osu.WebAPI
 
 					return JsonConvert.DeserializeObject<TIn>(json, new JsonSerializerSettings { DateTimeZoneHandling = DateTimeZoneHandling.Utc });
 				}
-				catch (Exception ex)
-				{
-					Log.Error(ex.InnerMessageIfAny());
-				}
 			}
+			catch (Exception ex)
+			{
+				Log.Error(ex.InnerMessageIfAny());
+			}
+
 			return default;
 		}
 
