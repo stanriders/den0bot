@@ -46,16 +46,17 @@ namespace den0bot
 
 		public override Task StartAsync(CancellationToken cancellationToken)
 		{
+			// subscribe before connection to not lose any messages
+			API.OnMessage += ProcessMessage;
+			API.OnMessageEdit += ProcessMessageEdit;
+			API.OnCallback += ProcessCallback;
+
 			if (!API.Connect(config?.TelegamToken))
 			{
 				throw new Exception("Couldn't connect to telegram API!");
 			}
 
 			LoadModules();
-
-			API.OnMessage += ProcessMessage;
-			API.OnMessageEdit += ProcessMessageEdit;
-			API.OnCallback += ProcessCallback;
 
 			return base.StartAsync(cancellationToken);
 		}
@@ -85,7 +86,14 @@ namespace den0bot
 			{
 				foreach (IModule m in modules)
 				{
-					m.Think();
+					try
+					{
+						m.Think();
+					}
+					catch (Exception e)
+					{
+						logger.LogError(e, "Module {Module} crashed on thinking with exception {Exception}!", m.GetType().FullName, e.GetType());
+					}
 				}
 				await Task.Delay(100, stoppingToken);
 			}
@@ -103,7 +111,7 @@ namespace den0bot
 					modules.Remove(module);
 				}
 			}
-			
+
 			logger.LogInformation("Done!");
 		}
 
@@ -127,8 +135,18 @@ namespace den0bot
 
 		private async void ProcessMessage(object sender, MessageEventArgs messageEventArgs)
 		{
-			Message msg = messageEventArgs.Message;
+			try
+			{
+				await HandleMessage(messageEventArgs.Message);
+			}
+			catch (Exception e)
+			{
+				logger.LogError(e, "Processing message crashed with exception {Exception}!", e.GetType());
+			}
+		}
 
+		private async Task HandleMessage(Message msg)
+		{
 			if (msg == null ||
 				msg.LeftChatMember != null ||
 				msg.Date < DateTime.Now.ToUniversalTime().AddSeconds(-15))
@@ -142,7 +160,7 @@ namespace den0bot
 			var text = msg.Text ?? msg.Caption;
 
 			var senderChatId = msg.Chat.Id;
-			var isForwarded = msg.ForwardFrom != null || msg.ForwardFromChat != null;
+			var isForwarded = msg.ForwardOrigin != null;
 
 			if (msg.Chat.Type != ChatType.Private)
 				await DatabaseCache.AddChat(senderChatId);
