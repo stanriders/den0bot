@@ -151,7 +151,7 @@ namespace den0bot.Modules
 				await SendNewSorry(message);
 			}
 
-			return null;
+			return new EmptyCommandAnswer();
 		}
 
 		private async Task<ICommandAnswer> Kulak(Message message)
@@ -182,7 +182,7 @@ namespace den0bot.Modules
 				await SendNewKulak(message);
 			}
 
-			return null;
+			return new EmptyCommandAnswer();
 		}
 
 		private async Task SendNewKulak(Message message)
@@ -228,7 +228,7 @@ namespace den0bot.Modules
 		public async Task<string> ReceiveCallback(CallbackQuery callback)
 		{
 			if (callback.Message is null || callback.Data != "kulak" && callback.Data != "sorry" || callback.Message.From == null)
-				return "???";
+				return string.Empty;
 
 			if (callback.Data == "kulak" && _kulakState.TryGetValue(callback.Message.Chat.Id, out var existingKulak))
 			{
