@@ -103,8 +103,17 @@ namespace den0bot.Modules.Osu
 						username = username[1..];
 
 					var user = DatabaseCache.Users.FirstOrDefault(x => x.Username == username);
-					if (user != null)
-						userId = user.TelegramID;
+					if (user == null)
+					{
+						// assume its an osu username
+						var result = await FormatPlayerInfo(username);
+						if (!string.IsNullOrEmpty(result))
+							return new TextCommandAnswer(result);
+
+						return Localization.GetAnswer("generic_badrequest", msg.Chat.Id);
+					}
+
+					userId = user.TelegramID;
 				}
 
 				var player = await dbOsu.Players.FirstOrDefaultAsync(x => x.TelegramID == userId);
