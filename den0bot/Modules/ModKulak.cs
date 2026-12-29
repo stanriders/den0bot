@@ -41,7 +41,7 @@ namespace den0bot.Modules
 
 		private const int seconds = 60 * 3;
 
-		public ModKulak(ILogger<IModule> logger, IMemoryCache masteryCache) : base(logger)
+		public ModKulak(ILogger<ModKulak> logger, IMemoryCache masteryCache) : base(logger)
 		{
 			_masteryCache = masteryCache;
 			AddCommands(new[]
@@ -65,7 +65,7 @@ namespace den0bot.Modules
 			});
 		}
 
-		private async Task<ICommandAnswer> Mastery(Message message)
+		private async Task<ICommandAnswer?> Mastery(Message message)
 		{
 			if (message?.From == null)
 				return null;
@@ -123,7 +123,7 @@ namespace den0bot.Modules
 			return new StickerCommandAnswer(stickers[0].Item1);
 		}
 
-		private async Task<ICommandAnswer> Sorry(Message message)
+		private async Task<ICommandAnswer?> Sorry(Message message)
 		{
 			if (message?.From == null)
 				return null;
@@ -154,7 +154,7 @@ namespace den0bot.Modules
 			return new EmptyCommandAnswer();
 		}
 
-		private async Task<ICommandAnswer> Kulak(Message message)
+		private async Task<ICommandAnswer?> Kulak(Message message)
 		{
 			if (message?.From == null)
 				return null;
@@ -225,9 +225,9 @@ namespace den0bot.Modules
 			};
 		}
 
-		public async Task<string> ReceiveCallback(CallbackQuery callback)
+		public async Task<string?> ReceiveCallback(CallbackQuery? callback)
 		{
-			if (callback.Message is null || callback.Data != "kulak" && callback.Data != "sorry" || callback.Message.From == null)
+			if (callback?.Message is null || callback.Data != "kulak" && callback.Data != "sorry" || callback.Message.From == null)
 				return string.Empty;
 
 			if (callback.Data == "kulak" && _kulakState.TryGetValue(callback.Message.Chat.Id, out var existingKulak))

@@ -1,5 +1,5 @@
-﻿using System;
-using System.Linq;
+﻿// den0bot (c) StanR 2026 - MIT License
+using System;
 using den0bot.Types;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
@@ -7,7 +7,7 @@ using Telegram.Bot.Types;
 
 namespace den0bot.Modules
 {
-	public class ModBegemotikIdiNahui(ILogger<IModule> logger) : IModule(logger), IReceiveAllMessages, IReceiveForwards
+	public class ModBegemotikIdiNahui(ILogger<ModBegemotikIdiNahui> logger) : IModule(logger), IReceiveAllMessages, IReceiveForwards
 	{
 		private static string[] knownPacks = new[]
 		{
@@ -36,7 +36,7 @@ namespace den0bot.Modules
 		{
 			if (message.Sticker?.FileId == begemotik_idi_nahuy_idi_nahuy &&
 			    message.ReplyToMessage?.Sticker?.FileId == begemotik_idi_nahuy &&
-			    message.ReplyToMessage?.From?.Id == API.BotUser.Id)
+			    message.ReplyToMessage?.From?.Id == API.BotUser?.Id)
 			{
 				await API.SendSticker(
 					new InputFileId(begemotik_idi_nahuy_idi_nahuy_idi_nahuy),

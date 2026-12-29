@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2022 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +23,7 @@ namespace den0bot.Modules
 		{
 			public int ID { get; init; }
 			public int Rating { get; set; }
-			public List<long> Voters { get; init; }
+			public List<long>? Voters { get; init; }
 			public DateTime PostTime { get; init; }
 			public int MessageId { get; init; }
 			public int CommandMessageId { get; init; }
@@ -49,7 +49,7 @@ namespace den0bot.Modules
 		private const int delete_rating_threshold = -10; // lowest rating a girl can have before completely removing her from db
 		private const int max_reroll_iterations = 10;
 
-		public ModGirls(ILogger<IModule> logger) : base(logger)
+		public ModGirls(ILogger<ModGirls> logger) : base(logger)
 		{
 			AddCommands(new[]
 			{
@@ -109,7 +109,7 @@ namespace den0bot.Modules
 				{
 					await using (var db = new Database())
 					{
-						var link = message.Photo.Last().FileId;
+						var link = message.Photo?.Last().FileId;
 						if (!db.Girls.Any(x => x.Link == link))
 						{
 							var season = DatabaseCache.GetGirlSeason();
@@ -127,12 +127,12 @@ namespace den0bot.Modules
 						}
 					}
 
-					await ModAnalytics.AddGirl(message.Chat.Id, message.From.Id);
+					await ModAnalytics.AddGirl(message.Chat.Id, message.From?.Id);
 				}
 			}
 		}
 
-		private async Task<ICommandAnswer> GetRandomGirl(Message msg, bool seasonal = false)
+		private async Task<ICommandAnswer?> GetRandomGirl(Message msg, bool seasonal = false)
 		{
 			var chatId = msg.Chat.Id;
 			await using var db = new Database();
@@ -189,7 +189,7 @@ namespace den0bot.Modules
 			return new EmptyCommandAnswer();
 		}
 
-		private async Task<ICommandAnswer> GetRandomPlatinumGirl(Telegram.Bot.Types.Chat sender)
+		private async Task<ICommandAnswer?> GetRandomPlatinumGirl(Telegram.Bot.Types.Chat sender)
 		{
 			await using var db = new Database();
 
@@ -208,7 +208,7 @@ namespace den0bot.Modules
 			};
 		}
 
-		private async Task<ICommandAnswer> TopGirls(long chatId, bool reverse = false)
+		private async Task<ICommandAnswer?> TopGirls(long chatId, bool reverse = false)
 		{
 			await using var db = new Database();
 
@@ -236,7 +236,7 @@ namespace den0bot.Modules
 			return Localization.GetAnswer("girls_not_found", chatId);
 		}
 
-		private async Task<ICommandAnswer> TopGirlsSeasonal(Message msg)
+		private async Task<ICommandAnswer?> TopGirlsSeasonal(Message msg)
 		{
 			int season = DatabaseCache.GetGirlSeason();
 
@@ -275,9 +275,9 @@ namespace den0bot.Modules
 			return Localization.GetAnswer("girls_not_found", msg.Chat.Id);
 		}
 
-		public async Task<string> ReceiveCallback(CallbackQuery callback)
+		public async Task<string?> ReceiveCallback(CallbackQuery? callback)
 		{
-			if (callback.Message is null || callback.Data != "+" && callback.Data != "-") // sanity check
+			if (callback?.Message is null || callback.Data != "+" && callback.Data != "-") // sanity check
 				return string.Empty;
 
 			var chatId = callback.Message.Chat.Id;
@@ -367,7 +367,7 @@ namespace den0bot.Modules
 			}
 		}
 
-		private async Task<ICommandAnswer> DeleteGirl(Message message)
+		private async Task<ICommandAnswer?> DeleteGirl(Message message)
 		{
 			if (message.ReplyToMessage == null || !sentGirlsCache.Contains(message.ReplyToMessage.MessageId.ToString())) 
 				return null;
@@ -375,6 +375,8 @@ namespace den0bot.Modules
 			await using var db = new Database();
 
 			var girl = sentGirlsCache.Remove(message.ReplyToMessage.MessageId.ToString()) as SentGirl;
+			if (girl is null)
+				return null;
 
 			db.Girls.Remove(db.Girls.First(x => x.Id == girl.ID));
 			await db.SaveChangesAsync();
@@ -384,11 +386,11 @@ namespace den0bot.Modules
 			return Localization.GetAnswer("girls_rating_delete_manual", message.Chat.Id);
 		}
 
-		private async Task<Girl> GetGirl(long chatId)
+		private async Task<Girl?> GetGirl(long chatId)
 		{
 			await using var db = new Database();
 
-			Girl girl;
+			Girl? girl;
 
 			var iteration = 0;
 			while (iteration < max_reroll_iterations)
@@ -413,12 +415,12 @@ namespace den0bot.Modules
 			return null;
 		}
 
-		private async Task<Girl> GetGirlSeasonal(long chatId)
+		private async Task<Girl?> GetGirlSeasonal(long chatId)
 		{
 			var season = DatabaseCache.GetGirlSeason();
 			await using var db = new Database();
 
-			Girl girl;
+			Girl? girl;
 
 			var iteration = 0;
 			while (iteration < max_reroll_iterations)
@@ -464,7 +466,7 @@ namespace den0bot.Modules
 			}
 		}
 
-		private async Task<ICommandAnswer> Migrate(Message msg)
+		private async Task<ICommandAnswer?> Migrate(Message msg)
 		{
 			var split = msg.Text!.Split(' ');
 			if (split.Length > 1 && long.TryParse(split[1], out var id))

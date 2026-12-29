@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2024 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 
 using System;
 using System.Net.Http;
@@ -10,15 +10,8 @@ using Telegram.Bot.Types;
 
 namespace den0bot.Modules
 {
-	internal partial class ModScopeGG : IModule, IReceiveAllMessages
+	internal partial class ModScopeGG(ILogger<ModScopeGG> logger) : IModule(logger), IReceiveAllMessages
 	{
-		private readonly ILogger<IModule> logger;
-
-		public ModScopeGG(ILogger<IModule> logger) : base(logger)
-		{
-			this.logger = logger;
-		}
-
 		[GeneratedRegex(@"(https:\/\/app\.scope\.gg([\w/]*[\w/])?)")]
 		private static partial Regex ScopeLinkRegex();
 

@@ -19,7 +19,7 @@ namespace den0bot.Modules
 		private DateTime nextFlush = DateTime.Now;
 		private const int buffer_flush_interval = 1; // minutes
 
-		public ModAnalytics(ILogger<IModule> logger) : base(logger)
+		public ModAnalytics(ILogger<ModAnalytics> logger) : base(logger)
 		{
 			AddCommands(new[] 
 			{
@@ -48,6 +48,9 @@ namespace den0bot.Modules
 
 		public Task ReceiveMessage(Telegram.Bot.Types.Message message)
 		{
+			if (message.From == null)
+				return Task.CompletedTask;
+
 			if (message.Chat.Type != Telegram.Bot.Types.Enums.ChatType.Private)
 			{
 				messageBuffer.Add(new Message
@@ -105,6 +108,9 @@ namespace den0bot.Modules
 
 		public static void AddCommand(Telegram.Bot.Types.Message msg)
 		{
+			if (msg.From == null)
+				return;
+
 			messageBuffer.Add(new Message
 			{
 				TelegramId = msg.MessageId,
@@ -112,18 +118,21 @@ namespace den0bot.Modules
 				UserId = msg.From.Id,
 				Timestamp = msg.Date.ToUniversalTime().Ticks,
 				Type = msg.Type.ToDbType(),
-				Command = (msg.Text ?? msg.Caption)?.Split(' ')[0].Replace($"@{API.BotUser.Username}", ""),
+				Command = (msg.Text ?? msg.Caption)?.Split(' ')[0].Replace($"@{API.BotUser?.Username}", ""),
 				Length = (msg.Text ?? msg.Caption)?.Length ?? 0
 			});
 		}
 
-		public static async Task AddGirl(long chatId, long userId)
+		public static async Task AddGirl(long chatId, long? userId)
 		{
+			if (userId == null)
+				return;
+
 			await using var db = new AnalyticsDatabase();
 			await db.Girls.AddAsync(new Girl
 			{
 				ChatId = chatId, 
-				UserId = userId
+				UserId = userId.Value
 			});
 			await db.SaveChangesAsync();
 		}

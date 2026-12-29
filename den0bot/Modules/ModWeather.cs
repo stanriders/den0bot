@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2024 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using den0bot.Types;
 using den0bot.Util;
 using System;
@@ -51,9 +51,9 @@ namespace den0bot.Modules
 		}
 
 		private readonly string apiBase;
-		private readonly ILogger<IModule> logger;
+		private readonly ILogger<ModWeather> logger;
 
-		public ModWeather(ILogger<IModule> logger, IOptions<ConfigFile> options) : base(logger)
+		public ModWeather(ILogger<ModWeather> logger, IOptions<ConfigFile> options) : base(logger)
 		{
 			this.logger = logger;
 			apiBase = "https://api.weatherapi.com/v1/current.json?key=" + options.Value.WeatherToken;
@@ -67,7 +67,7 @@ namespace den0bot.Modules
 			});
 		}
 
-		private async Task<ICommandAnswer> GetWeather(Message msg)
+		private async Task<ICommandAnswer?> GetWeather(Message msg)
 		{
 			var indexOfQuery = msg.Text!.IndexOf(' ');
 			if (indexOfQuery == -1)

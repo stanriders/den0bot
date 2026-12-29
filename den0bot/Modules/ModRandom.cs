@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2022 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 
 using System.Linq;
 using System.Numerics;
@@ -17,7 +17,7 @@ namespace den0bot.Modules
 {
 	internal class ModRandom : IModule
 	{
-		public ModRandom(ILogger<IModule> logger) : base(logger)
+		public ModRandom(ILogger<ModRandom> logger) : base(logger)
 		{
 			AddCommands(new[]
 			{
@@ -46,7 +46,7 @@ namespace den0bot.Modules
 			});
 		}
 
-		private static ICommandAnswer GetRandomDinosaur()
+		private static ICommandAnswer? GetRandomDinosaur()
 		{
 			return RNG.Next(1, 4) switch
 			{
@@ -57,14 +57,14 @@ namespace den0bot.Modules
 			};
 		}
 
-		private static ICommandAnswer Roll(Message msg)
+		private static ICommandAnswer? Roll(Message msg)
 		{
-			var msgArr = (msg.Text ?? msg.Caption).Split(' ');
+			var msgArr = (msg.Text ?? msg.Caption)?.Split(' ');
 
 			BigInteger roll = RNG.Next(1, 101);
 
 			BigInteger max = 101;
-			if (msgArr.Length > 1 && BigInteger.TryParse(msgArr[1], out var newMax) && newMax > 1)
+			if (msgArr?.Length > 1 && BigInteger.TryParse(msgArr[1], out var newMax) && newMax > 1)
 			{
 				max = newMax;
 				roll = RNG.NextBigInteger(max + 1, 1);
@@ -87,7 +87,7 @@ namespace den0bot.Modules
 			return new TextCommandAnswer(Localization.Get("random_roll", msg.Chat.Id) + roll);
 		}
 
-		private static async Task<ICommandAnswer> AddMeme(Message message)
+		private static async Task<ICommandAnswer?> AddMeme(Message message)
 		{
 			long chatId = message.Chat.Id;
 			string link = message.Text[7..];
@@ -105,7 +105,7 @@ namespace den0bot.Modules
 			return new TextCommandAnswer(Localization.Get("random_meme_add_failed", chatId));
 		}
 
-		private static async Task<ICommandAnswer> GetRandomMeme(Telegram.Bot.Types.Chat sender)
+		private static async Task<ICommandAnswer?> GetRandomMeme(Telegram.Bot.Types.Chat sender)
 		{
 			await using var db = new Database();
 
@@ -161,7 +161,7 @@ namespace den0bot.Modules
 			}
 		}
 
-		private static (string, string) ImageRollAnswer(int number)
+		private static (string?, string?) ImageRollAnswer(int number)
 		{
 			return number switch
 			{

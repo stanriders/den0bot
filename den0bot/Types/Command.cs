@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2025 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using den0bot.Util;
 using System;
 using System.Collections.Generic;
@@ -48,13 +48,13 @@ namespace den0bot.Types
 		/// </summary>
 		public bool Slow { get; init; }
 
-		public Func<Message, Task<ICommandAnswer>> ActionAsync { get; init; }
-		public Func<Message, ICommandAnswer> Action { get; init; }
+		public Func<Message, Task<ICommandAnswer?>>? ActionAsync { get; init; }
+		public Func<Message, ICommandAnswer?>? Action { get; init; }
 
 		/// <summary>
 		/// Function to call AFTER action is complete and sent
 		/// </summary>
-		public Action<Message> ActionResult { get; init; }
+		public Action<Message>? ActionResult { get; init; }
 
 		private async Task<bool> IsAllowedAsync(Message message)
 		{
@@ -93,11 +93,11 @@ namespace den0bot.Types
 
 			var replyId = Reply ? message.MessageId : 0;
 
-			Message messageToUpdate = null;
+			Message? messageToUpdate = null;
 			if (Slow)
 				messageToUpdate = await API.SendMessage(Localization.Get("generic_wait", senderChatId), senderChatId, ParseMode, replyId);
 
-			ICommandAnswer result = null;
+			ICommandAnswer? result = null;
 
 			// fire command's action
 			if (ActionAsync != null)
@@ -108,7 +108,7 @@ namespace den0bot.Types
 			// send result if we got any
 			if (result != null)
 			{
-				Message sentMessage = null;
+				Message? sentMessage = null;
 				if (Slow)
 				{
 					if (messageToUpdate != null)
@@ -123,7 +123,7 @@ namespace den0bot.Types
 							await API.EditMessage(senderChatId, messageToUpdate.MessageId,
 								Localization.Get("generic_fail", senderChatId), null, ParseMode);
 
-							Log.Error($"`Slow` commands can only accept TextCommandAnswer, received: {result.GetType()}");
+							Log.Error("`Slow` commands can only accept TextCommandAnswer, received: {Type}", result.GetType());
 						}
 					}
 				}

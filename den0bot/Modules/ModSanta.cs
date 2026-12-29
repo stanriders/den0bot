@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2021 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -45,7 +45,7 @@ namespace den0bot.Modules
 			});
 		}
 
-		private async Task<ICommandAnswer> Go(Message msg)
+		private async Task<ICommandAnswer?> Go(Message msg)
 		{
 			var err = string.Empty;
 
@@ -97,7 +97,7 @@ namespace den0bot.Modules
 			return new TextCommandAnswer(string.IsNullOrEmpty(err) ? "Отправил" : err);
 		}
 
-		private async Task<ICommandAnswer> Help(Message msg)
+		private async Task<ICommandAnswer?> Help(Message msg)
 		{
 			if (msg.Chat.Type == ChatType.Private)
 			{
@@ -115,7 +115,7 @@ namespace den0bot.Modules
 			return null;
 		}
 
-		private async Task<ICommandAnswer> Gift(Message msg)
+		private async Task<ICommandAnswer?> Gift(Message msg)
 		{
 			if (msg.Chat.Type == ChatType.Private)
 			{
@@ -124,7 +124,7 @@ namespace den0bot.Modules
 				var senderID = DatabaseCache.GetUserID(db.Santas.AsNoTracking().FirstOrDefault(x => x.Receiver == msg.From.Username)?.Sender);
 				if (senderID != 0)
 				{
-					var gift = msg.Text[11..];
+					var gift = msg.Text?[11..];
 					if (string.IsNullOrEmpty(gift) || string.IsNullOrWhiteSpace(gift))
 						return new TextCommandAnswer("Ты пожелание-то напиши");
 

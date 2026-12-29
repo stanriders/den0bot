@@ -23,8 +23,8 @@ namespace den0bot
 {
 	public static class API
 	{
-		public static User BotUser { get; private set; }
-		private static TelegramBotClient api;
+		public static User? BotUser { get; private set; }
+		private static TelegramBotClient api = null!;
 
 		/// <summary>
 		/// Connect and start receiving messages. Returns false if failed to connect.
@@ -54,9 +54,9 @@ namespace den0bot
 			return true;
 		}
 
-		public static event EventHandler<MessageEventArgs> OnMessage;
-		public static event EventHandler<MessageEditEventArgs> OnMessageEdit;
-		public static event EventHandler<CallbackQueryEventArgs> OnCallback;
+		public static event EventHandler<MessageEventArgs>? OnMessage;
+		public static event EventHandler<MessageEditEventArgs>? OnMessageEdit;
+		public static event EventHandler<CallbackQueryEventArgs>? OnCallback;
 
 		private static Task HandleUpdates(ITelegramBotClient botClient, Update update,
 			CancellationToken cancellationToken)
@@ -94,8 +94,8 @@ namespace den0bot
 		/// <param name="replyToId">Message ID to reply to</param>
 		/// <param name="replyMarkup"></param>
 		/// <param name="disablePreview"></param>
-		public static async Task<Message> SendMessage(string message, long chatId, ParseMode parseMode = ParseMode.None,
-			int replyToId = 0, ReplyMarkup replyMarkup = null, bool disablePreview = true)
+		public static async Task<Message?> SendMessage(string message, long chatId, ParseMode parseMode = ParseMode.None,
+			int replyToId = 0, ReplyMarkup? replyMarkup = null, bool disablePreview = true)
 		{
 			using var _ = LogContext.PushProperty("OutData", new
 			{
@@ -132,8 +132,8 @@ namespace den0bot
 		/// <param name="replyToId">Message to reply to</param>
 		/// <param name="replyMarkup"></param>
 		/// <param name="sendTextIfFailed"></param>
-		public static async Task<Message> SendPhoto(string photo, long chatId, string caption = "",
-			ParseMode parseMode = ParseMode.None, int replyToId = 0, ReplyMarkup replyMarkup = null,
+		public static async Task<Message?> SendPhoto(string? photo, long chatId, string caption = "",
+			ParseMode parseMode = ParseMode.None, int replyToId = 0, ReplyMarkup? replyMarkup = null,
 			bool sendTextIfFailed = true)
 		{
 			using var _ = LogContext.PushProperty("OutData", new
@@ -179,7 +179,7 @@ namespace den0bot
 		/// </summary>
 		/// <param name="photos">Array of InputMediaPhoto photos</param>
 		/// <param name="chatId">Chat to send photos to</param>
-		public static async Task<Message[]> SendMultiplePhotos(List<InputMediaPhoto> photos, long chatId)
+		public static async Task<Message[]?> SendMultiplePhotos(List<InputMediaPhoto> photos, long chatId)
 		{
 			using var _ = LogContext.PushProperty("OutData", new
 			{
@@ -208,7 +208,7 @@ namespace den0bot
 		/// <param name="sticker">Telegram sticker ID</param>
 		/// <param name="chatId">Chat to send sticker to</param>
 		/// <param name="replyToId">Message to reply to</param>
-		public static async Task<Message> SendSticker(InputFileId sticker, long chatId, int? replyToId = null)
+		public static async Task<Message?> SendSticker(InputFileId sticker, long chatId, int? replyToId = null)
 		{
 			using var _ = LogContext.PushProperty("OutData", new
 			{
@@ -232,7 +232,7 @@ namespace den0bot
 		/// <summary>
 		/// Returns array of chat members that are admins
 		/// </summary>
-		public static async Task<ChatMember[]> GetAdmins(long chatId)
+		public static async Task<ChatMember[]?> GetAdmins(long chatId)
 		{
 			using var _ = LogContext.PushProperty("ChatID", chatId);
 
@@ -280,8 +280,8 @@ namespace den0bot
 		/// <param name="replyMarkup"></param>
 		/// <param name="parseMode"></param>
 		/// <param name="disablePreview"></param>
-		public static async Task<Message> EditMessage(long chatId, int messageId, string message,
-			InlineKeyboardMarkup replyMarkup = null, ParseMode parseMode = ParseMode.None, bool disablePreview = true)
+		public static async Task<Message?> EditMessage(long chatId, int messageId, string message,
+			InlineKeyboardMarkup? replyMarkup = null, ParseMode parseMode = ParseMode.None, bool disablePreview = true)
 		{
 			using var _ = LogContext.PushProperty("OutData", new
 			{
@@ -314,8 +314,8 @@ namespace den0bot
 		/// <param name="caption">New caption</param>
 		/// <param name="replyMarkup"></param>
 		/// <param name="parseMode"></param>
-		public static async Task<Message> EditMediaCaption(long chatId, int messageId, string caption,
-			InlineKeyboardMarkup replyMarkup = null, ParseMode parseMode = ParseMode.None)
+		public static async Task<Message?> EditMediaCaption(long chatId, int messageId, string? caption,
+			InlineKeyboardMarkup? replyMarkup = null, ParseMode parseMode = ParseMode.None)
 		{
 			using var _ = LogContext.PushProperty("OutData", new
 			{
@@ -346,7 +346,7 @@ namespace den0bot
 		/// <param name="callbackId">Callback ID that we need to answer</param>
 		/// <param name="text">Text to send</param>
 		/// <param name="showAlert">Alert user</param>
-		public static async Task AnswerCallbackQuery(string callbackId, string text = null, bool showAlert = false)
+		public static async Task AnswerCallbackQuery(string callbackId, string? text = null, bool showAlert = false)
 		{
 			using var _ = LogContext.PushProperty("OutData", new
 			{
@@ -374,7 +374,7 @@ namespace den0bot
 		/// <param name="parseMode"></param>
 		/// <param name="replyToId"></param>
 		/// <param name="duration"></param>
-		public static async Task<Message> SendVoice(InputFile audio, long chatId, string caption = null,
+		public static async Task<Message?> SendVoice(InputFile audio, long chatId, string? caption = null,
 			ParseMode parseMode = ParseMode.None, int replyToId = 0, int duration = 0)
 		{
 			using var _ = LogContext.PushProperty("OutData", new

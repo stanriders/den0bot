@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2024 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -51,7 +51,7 @@ namespace den0bot.Types
 		/// </summary>
 		/// <param name="name"></param>
 		/// <returns></returns>
-		protected Command GetCommand(string name)
+		protected Command? GetCommand(string? name)
 		{
 			if (string.IsNullOrEmpty(name) || commands.Count <= 0 || !name.StartsWith(Bot.command_trigger))
 				return null;
@@ -60,7 +60,7 @@ namespace den0bot.Types
 			if (nameEndIndex != -1)
 				name = name.Remove(nameEndIndex, name.Length - nameEndIndex);
 
-			if (name.EndsWith($"@{API.BotUser.Username}"))
+			if (name.EndsWith($"@{API.BotUser?.Username}"))
 				name = name.Replace($"@{API.BotUser.Username}", "");
 
 			return commands.Find(x => x.ContainsName(name.ToLowerInvariant()));

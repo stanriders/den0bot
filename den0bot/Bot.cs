@@ -51,7 +51,7 @@ namespace den0bot
 			API.OnMessageEdit += ProcessMessageEdit;
 			API.OnCallback += ProcessCallback;
 
-			if (!API.Connect(config?.TelegamToken))
+			if (!API.Connect(config.TelegamToken))
 			{
 				throw new Exception("Couldn't connect to telegram API!");
 			}
@@ -104,7 +104,7 @@ namespace den0bot
 		private void LoadModules()
 		{
 			logger.LogInformation("Starting modules...");
-			foreach (var module in modules)
+			foreach (var module in modules.ToList())
 			{
 				if (!module.Init())
 				{
@@ -133,11 +133,11 @@ namespace den0bot
 			return text != string.Empty;
 		}
 
-		private async void ProcessMessage(object sender, MessageEventArgs messageEventArgs)
+		private async void ProcessMessage(object? sender, MessageEventArgs? messageEventArgs)
 		{
 			try
 			{
-				await HandleMessage(messageEventArgs.Message);
+				await HandleMessage(messageEventArgs?.Message);
 			}
 			catch (Exception e)
 			{
@@ -145,7 +145,7 @@ namespace den0bot
 			}
 		}
 
-		private async Task HandleMessage(Message msg)
+		private async Task HandleMessage(Message? msg)
 		{
 			if (msg == null ||
 				msg.LeftChatMember != null ||
@@ -165,14 +165,14 @@ namespace den0bot
 			if (msg.Chat.Type != ChatType.Private)
 				await DatabaseCache.AddChat(senderChatId);
 
-			await DatabaseCache.AddUser(msg.From.Id, msg.From.Username);
+			await DatabaseCache.AddUser(msg.From?.Id, msg.From?.Username);
 
 			if (!isForwarded)
 			{
 				if (msg.NewChatMembers is { Length: > 0 })
 				{
 					string greeting = Localization.NewMemberGreeting(senderChatId, msg.NewChatMembers[0].FirstName, msg.NewChatMembers[0].Id);
-					if (msg.NewChatMembers[0].Id == API.BotUser.Id)
+					if (msg.NewChatMembers[0].Id == API.BotUser?.Id)
 						greeting = Localization.Get("generic_added_to_chat", senderChatId);
 
 					await API.SendMessage(greeting, senderChatId, ParseMode.Html);
@@ -221,7 +221,7 @@ namespace den0bot
 			}
 		}
 
-		private async void ProcessCallback(object sender, CallbackQueryEventArgs callbackEventArgs)
+		private async void ProcessCallback(object? sender, CallbackQueryEventArgs callbackEventArgs)
 		{
 			foreach (IModule m in modules)
 			{
@@ -231,18 +231,18 @@ namespace den0bot
 					{
 						var result = await module.ReceiveCallback(callbackEventArgs.CallbackQuery);
 						if (!string.IsNullOrEmpty(result))
-							await API.AnswerCallbackQuery(callbackEventArgs.CallbackQuery.Id, result);
+							await API.AnswerCallbackQuery(callbackEventArgs.CallbackQuery!.Id, result);
 					}
 					catch (Exception e)
 					{
 						logger.LogError(e, "Module {Module} crashed on processing callback {Callback} with exception {Exception}!", 
-							module.GetType().FullName, callbackEventArgs.CallbackQuery.Data, e.GetType());
+							module.GetType().FullName, callbackEventArgs.CallbackQuery?.Data, e.GetType());
 					}
 				}
 			}
 		}
 
-		private async void ProcessMessageEdit(object sender, MessageEditEventArgs messageEventArgs)
+		private async void ProcessMessageEdit(object? sender, MessageEditEventArgs? messageEventArgs)
 		{
 			foreach (IModule m in modules)
 			{
@@ -251,7 +251,7 @@ namespace den0bot
 				{
 					try
 					{
-						await module.ReceiveMessageEdit(messageEventArgs.EditedMessage);
+						await module.ReceiveMessageEdit(messageEventArgs?.EditedMessage);
 					}
 					catch (Exception e)
 					{

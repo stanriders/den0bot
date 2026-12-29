@@ -1,13 +1,15 @@
-﻿#define GPT
-#define GPT_SBERBANK
+﻿//#define GPT
+//#define GPT_SBERBANK
 //#define GPT_YANDEX
 //#define GPT_TALKONLY
-// den0bot (c) StanR 2024 - MIT License
+// den0bot (c) StanR 2026 - MIT License
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using den0bot.Types;
 using den0bot.Types.Answers;
@@ -21,34 +23,29 @@ namespace den0bot.Modules
 {
 	internal class ModShmalala : IModule, IReceiveAllMessages, IReceiveShutdown
 	{
-		private readonly ILogger<IModule> logger;
+		private readonly ILogger<ModShmalala> logger;
 
 		// Based on https://github.com/IrcDotNet/IrcDotNet/tree/master/samples/IrcDotNet.Samples.MarkovTextBot
 		private class MarkovChain
 		{
-			public class MarkovChainNode : IEquatable<MarkovChainNode>
+			public class MarkovChainNode(string? w) : IEquatable<MarkovChainNode>
 			{
 				public List<MarkovChainNode> Links { get; } = new();
-				public string Word { get; }
-
-				public MarkovChainNode(string w)
-				{
-					Word = w;
-				}
+				public string? Word { get; } = w;
 
 				public void AddLink(MarkovChainNode toNode)
 				{
 					Links.Add(toNode);
 				}
 
-				public bool Equals(MarkovChainNode other)
+				public bool Equals(MarkovChainNode? other)
 				{
 					if (ReferenceEquals(null, other)) return false;
 					if (ReferenceEquals(this, other)) return true;
 					return Equals(Links, other.Links) && Word == other.Word;
 				}
 
-				public override bool Equals(object obj)
+				public override bool Equals(object? obj)
 				{
 					if (ReferenceEquals(null, obj)) return false;
 					if (ReferenceEquals(this, obj)) return true;
@@ -113,11 +110,11 @@ namespace den0bot.Modules
 				int wordMax = RNG.NextNoMemory(3, 9);
 				while (wordAmt < wordMax)
 				{
-					if (curNode.Links.Count == 0)
+					if (curNode?.Links.Count == 0)
 						break;
 
-					curNode = curNode.Links[RNG.NextNoMemory(0, curNode.Links.Count)];
-					if (curNode.Word == null)
+					curNode = curNode?.Links[RNG.NextNoMemory(0, curNode.Links.Count)];
+					if (curNode?.Word == null)
 						break;
 
 					wordAmt++;
@@ -125,7 +122,7 @@ namespace den0bot.Modules
 				}
 			}
 
-			public void Train(string fromValue, string toValue)
+			public void Train(string? fromValue, string? toValue)
 			{
 				if (!string.IsNullOrEmpty(fromValue))
 				{
@@ -134,14 +131,14 @@ namespace den0bot.Modules
 					{
 						var toNode = GetNode(toValue);
 						if (toNode != null)
-							fromNode.AddLink(toNode);
+							fromNode?.AddLink(toNode);
 					}
 				}
 			}
 
-			private MarkovChainNode GetNode(string value)
+			private MarkovChainNode? GetNode(string value)
 			{
-				MarkovChainNode node = Nodes.SingleOrDefault(n => n.Word == value);
+				MarkovChainNode? node = Nodes.SingleOrDefault(n => n.Word == value);
 				if (node == null)
 				{
 					node = new MarkovChainNode(value);
@@ -150,9 +147,9 @@ namespace den0bot.Modules
 				return node;
 			}
 
-			private MarkovChainNode GetExistingNode(string value)
+			private MarkovChainNode? GetExistingNode(string value)
 			{
-				MarkovChainNode node = null;
+				MarkovChainNode? node = null;
 				if (!string.IsNullOrEmpty(value))
 				{
 					node = Nodes.SingleOrDefault(n => n.Word == value && n.Links.Distinct().Count() > 2);
@@ -196,7 +193,7 @@ namespace den0bot.Modules
 
 		private MarkovChain markovChain = new();
 
-		public ModShmalala(ILogger<IModule> logger) : base(logger)
+		public ModShmalala(ILogger<ModShmalala> logger) : base(logger)
 		{
 			this.logger = logger;
 			AddCommands(new [] 
@@ -248,7 +245,7 @@ namespace den0bot.Modules
 		private ICommandAnswer SendRandomMessage(Message msg)
 		{
 #if GPT || GPT_TALKONLY
-			if (msg.Text.Length > 5)
+			if (msg.Text?.Length > 5)
 			{
 				var input = msg.Text[6..];
 				if (!string.IsNullOrEmpty(input))
@@ -349,7 +346,7 @@ namespace den0bot.Modules
 			var sentences = text.ToLower().Split(sentenceSeparators);
 			foreach (var s in sentences)
 			{
-				string lastWord = null;
+				string? lastWord = null;
 				foreach (var w in s.Split(' '))
 				{
 					if (string.IsNullOrEmpty(w))
@@ -420,7 +417,7 @@ namespace den0bot.Modules
 					}
 				);
 
-				dynamic json = JsonConvert.DeserializeObject(response);
+				dynamic? json = JsonConvert.DeserializeObject(response);
 				if (json != null)
 				{
 					return json.predictions.ToString();

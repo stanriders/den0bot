@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2023 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,7 +20,7 @@ namespace den0bot.Util
 
 		public static Task<string> DownloadString(string address) => client.GetStringAsync(address);
 
-		public static async Task<string> DownloadString(string address, string bearer, Dictionary<string, string> headers = null)
+		public static async Task<string> DownloadString(string address, string bearer, Dictionary<string, string>? headers = null)
 		{
 			var request = new HttpRequestMessage
 			{
@@ -87,7 +87,7 @@ namespace den0bot.Util
 			return await response.Content.ReadAsStringAsync();
 		}
 
-		public static async Task<string> PostJson(string address, string json, string bearer, Dictionary<string, string> headers = null)
+		public static async Task<string> PostJson(string address, string json, string bearer, Dictionary<string, string>? headers = null)
 		{
 			var req = new HttpRequestMessage
 			{

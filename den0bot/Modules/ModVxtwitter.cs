@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace den0bot.Modules
 {
-	internal class ModVxtwitter(ILogger<IModule> logger) : IModule(logger), IReceiveAllMessages
+	internal class ModVxtwitter(ILogger<ModVxtwitter> logger) : IModule(logger), IReceiveAllMessages
 	{
 		private readonly Regex twitterRegex = new(@"https?:\/\/(?>(?:www|mobile)\.)?(?>twitter|x)\.com\/(\S+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 		private readonly Regex instagramRegex = new(@"https?:\/\/(?>www\.)?instagram\.com\/(\S+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);

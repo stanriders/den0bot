@@ -72,7 +72,7 @@ void ConfigureModules(IServiceCollection services)
 	foreach (var moduleName in config.Modules)
 	{
 		// if it's local
-		Type type = Type.GetType($"den0bot.Modules.{moduleName}", false);
+		Type? type = Type.GetType($"den0bot.Modules.{moduleName}", false);
 		if (type == null)
 		{
 			// if its not local
@@ -93,7 +93,7 @@ void ConfigureModules(IServiceCollection services)
 		}
 		else
 		{
-			Log.Error($"{moduleName} not found!");
+			Log.Error("{Module} not found!", moduleName);
 		}
 	}
 }

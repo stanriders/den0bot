@@ -1,13 +1,10 @@
-﻿// den0bot (c) StanR 2021 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 using Telegram.Bot.Types;
 
-namespace den0bot.Events
-{
-	public class MessageEditEventArgs : EventArgs
-	{
-		public Message EditedMessage { get; }
+namespace den0bot.Events;
 
-		public MessageEditEventArgs(Message message) => EditedMessage = message;
-	}
+public class MessageEditEventArgs(Message? message) : EventArgs
+{
+	public Message? EditedMessage { get; } = message;
 }

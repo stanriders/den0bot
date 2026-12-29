@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2021 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 
 using den0bot.DB;
 using Telegram.Bot.Types.Enums;
@@ -13,7 +13,7 @@ namespace den0bot.Modules
 {
 	internal class ModBasicCommands : IModule
 	{
-		public ModBasicCommands(ILogger<IModule> logger) : base(logger)
+		public ModBasicCommands(ILogger<ModBasicCommands> logger) : base(logger)
 		{
 			AddCommands(new[]
 			{

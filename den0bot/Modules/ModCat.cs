@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2024 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 using System.Linq;
 using Telegram.Bot.Types;
@@ -20,7 +20,7 @@ namespace den0bot.Modules
 		private readonly Dictionary<long, DateTime> nextPost = new(); // chatID, time
 		private const int cooldown = 5; // minutes
 
-		public ModCat(ILogger<IModule> logger, IOptions<ConfigFile> options) : base(logger)
+		public ModCat(ILogger<ModCat> logger, IOptions<ConfigFile> options) : base(logger)
 		{
 			config = options.Value; 
 			apiLink = "https://api.thecatapi.com/v1/images/search?size=med&type=jpg,png&api_key=" + config.CatToken;
@@ -45,14 +45,14 @@ namespace den0bot.Modules
 			if (nextPost[message.Chat.Id] < DateTime.Now)
 			{
 				var trigger = Localization.Get("cat_trigger", message.Chat.Id);
-				string cat = message.Text.ToLower()
+				string? cat = message.Text.ToLower()
 					.Split(' ')
 					.FirstOrDefault(x => x.Contains(trigger) && !x.Contains("котор")) // fixme: add exceptions to database as well?
 					?.Replace(trigger, trigger.ToUpperInvariant());
 
 				if (cat != null)
 				{
-					string json = string.Empty;
+					string json;
 					try
 					{
 						json = await Web.DownloadString(apiLink);
@@ -65,7 +65,7 @@ namespace den0bot.Modules
 					if (!string.IsNullOrEmpty(json))
 					{
 						JArray obj = JArray.Parse(json);
-						await API.SendPhoto(obj[0]["url"].ToString(), message.Chat.Id,
+						await API.SendPhoto(obj[0]["url"]?.ToString(), message.Chat.Id,
 							string.Format(Localization.Get("cat_reply", message.Chat.Id), cat));
 					}
 					else

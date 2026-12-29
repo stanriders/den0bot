@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2025 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 #define ENDLESSTHREAD
 
 using System;
@@ -18,7 +18,7 @@ namespace den0bot.Modules;
 
 internal partial class ModThread : IModule, IReceiveAllMessages
 {
-	private readonly ILogger<IModule> logger;
+	private readonly ILogger<ModThread> logger;
 
 	private class Board
 	{
@@ -60,7 +60,7 @@ internal partial class ModThread : IModule, IReceiveAllMessages
 	[GeneratedRegex(@".+\/\/2ch\.su\/(\w+)\/.+\/(.+).html$", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
 	private static partial Regex ThreadRegex();
 
-	public ModThread(ILogger<IModule> logger) : base(logger)
+	public ModThread(ILogger<ModThread> logger) : base(logger)
 	{
 		this.logger = logger;
 		AddCommand(new Command

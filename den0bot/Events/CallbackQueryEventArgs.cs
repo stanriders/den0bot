@@ -2,12 +2,9 @@
 using System;
 using Telegram.Bot.Types;
 
-namespace den0bot.Events
-{
-	public class CallbackQueryEventArgs : EventArgs
-	{
-		public CallbackQuery CallbackQuery { get; }
+namespace den0bot.Events;
 
-		public CallbackQueryEventArgs(CallbackQuery callbackQuery) => CallbackQuery = callbackQuery;
-	}
+public class CallbackQueryEventArgs(CallbackQuery? callbackQuery) : EventArgs
+{
+	public CallbackQuery? CallbackQuery { get; } = callbackQuery;
 }

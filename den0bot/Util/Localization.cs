@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2021 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -36,7 +36,7 @@ namespace den0bot.Util
 
 		public static string Get(string key, long chatID)
 		{
-			string locale = DatabaseCache.Chats.FirstOrDefault(x => x.Id == chatID)?.Locale;
+			string? locale = DatabaseCache.Chats.FirstOrDefault(x => x.Id == chatID)?.Locale;
 			if (locale != null && locales.ContainsKey(locale))
 			{
 				if (locales[locale].ContainsKey(key))
@@ -64,14 +64,14 @@ namespace den0bot.Util
 			if (!string.IsNullOrEmpty(introduction))
 				return string.Format(introduction, name, userID);
 
-			string locale = chat?.Locale;
+			string? locale = chat?.Locale;
 			if (locale != null && locales.ContainsKey(locale))
 				return string.Format(locales[locale]["generic_greeting"], name, userID);
 			else
 				return string.Format(locales["ru"]["generic_greeting"], name, userID);
 		}
 
-		public static string GetChatLocale(long chatId)
+		public static string? GetChatLocale(long chatId)
 		{
 			return DatabaseCache.Chats.FirstOrDefault(x => x.Id == chatId)?.Locale;
 		}

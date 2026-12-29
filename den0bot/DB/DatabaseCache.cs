@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2021 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using den0bot.DB.Types;
 using den0bot.Util;
 using Microsoft.EntityFrameworkCore;
@@ -12,34 +12,30 @@ namespace den0bot.DB
 {
 	public static class DatabaseCache
 	{
-		private static List<Chat> chatCache;
+		private static List<Chat>? chatCache;
 		public static List<Chat> Chats
 		{
 			get
 			{
 				if (chatCache == null)
 				{
-					using (var db = new Database())
-					{
-						chatCache = db.Chats.AsNoTracking().ToList();
-					}
+					using var db = new Database();
+					chatCache = db.Chats.AsNoTracking().ToList();
 				}
 
 				return chatCache;
 			}
 		}
 
-		private static List<User> userCache;
+		private static List<User>? userCache;
 		public static List<User> Users
 		{ 
 			get 
 			{
 				if (userCache == null)
 				{
-					using (var db = new Database())
-					{
-						userCache = db.Users.AsNoTracking().ToList();
-					}
+					using var db = new Database();
+					userCache = db.Users.AsNoTracking().ToList();
 				}
 
 				return userCache;
@@ -49,28 +45,29 @@ namespace den0bot.DB
 		private static int? girlSeason;
 		private static DateTime? girlSeasonStart;
 
-		public static async Task AddUser(long id, string username)
+		public static async Task AddUser(long? id, string? username)
 		{
+			if (id == null || username == null)
+				return;
+
 			if (Users.All(x => x.Username != username))
 			{
-				await using (var db = new Database())
+				await using var db = new Database();
+				var user = new User
 				{
-					var user = new User
-					{
-						Username = username,
-						TelegramID = id
-					};
-					Users.Add(user);
-					await db.Users.AddAsync(user);
-					await db.SaveChangesAsync();
-				}
+					Username = username,
+					TelegramID = id.Value
+				};
+				Users.Add(user);
+				await db.Users.AddAsync(user);
+				await db.SaveChangesAsync();
 			}
 		}
 		public static long GetUserID(string username)
 		{
 			if (!string.IsNullOrEmpty(username))
 			{
-				User user = Users.Find(x => x.Username == username.Replace("@", ""));
+				User? user = Users.Find(x => x.Username == username.Replace("@", ""));
 				if (user != null)
 				{
 					return user.TelegramID;
@@ -79,7 +76,7 @@ namespace den0bot.DB
 			return 0;
 		}
 
-		public static string GetUsername(long id)
+		public static string? GetUsername(long id)
 		{
 			return Users.Find(x => x.TelegramID == id)?.Username;
 		}
@@ -88,7 +85,7 @@ namespace den0bot.DB
 		{
 			UpdateGirlSeason();
 
-			return girlSeason.Value;
+			return girlSeason ?? 0;
 		}
 
 		private static void UpdateGirlSeason()
@@ -96,41 +93,39 @@ namespace den0bot.DB
 			if (girlSeason == null || girlSeasonStart?.AddMonths(1) < DateTime.Today)
 			{
 				girlSeasonStart = DateTime.Today;
-				using (var db = new Database())
+				using var db = new Database();
+				var misc = db.Misc.FirstOrDefault();
+				if (misc != null)
 				{
-					var misc = db.Misc.FirstOrDefault();
-					if (misc != null)
+					if (misc.GirlSeasonStartDate.AddMonths(1) < DateTime.Today)
 					{
-						if (misc.GirlSeasonStartDate.AddMonths(1) < DateTime.Today)
+						// rotate seasons
+						if (misc.GirlSeason > 0)
 						{
-							// rotate seasons
-							if (misc.GirlSeason > 0)
-							{
-								// submit seasonal ratings into the main ones
-								var table = db.Girls.Where(x => x.Season == misc.GirlSeason).ToArray();
-								foreach (var girl in table)
-									girl.Rating += girl.SeasonRating;
+							// submit seasonal ratings into the main ones
+							var table = db.Girls.Where(x => x.Season == misc.GirlSeason).ToArray();
+							foreach (var girl in table)
+								girl.Rating += girl.SeasonRating;
 
-								db.Girls.UpdateRange(table);
-							}
-
-							misc.GirlSeason++;
-							misc.GirlSeasonStartDate = girlSeasonStart.Value;
-							db.Update(misc);
+							db.Girls.UpdateRange(table);
 						}
-						girlSeason = misc.GirlSeason;
-					}
-					else
-					{
-						db.Misc.Add(new Misc
-						{
-							GirlSeason = 0,
-							GirlSeasonStartDate = girlSeasonStart.Value
-						});
-					}
 
-					db.SaveChanges();
+						misc.GirlSeason++;
+						misc.GirlSeasonStartDate = girlSeasonStart.Value;
+						db.Update(misc);
+					}
+					girlSeason = misc.GirlSeason;
 				}
+				else
+				{
+					db.Misc.Add(new Misc
+					{
+						GirlSeason = 0,
+						GirlSeasonStartDate = girlSeasonStart.Value
+					});
+				}
+
+				db.SaveChanges();
 			}
 		}
 
@@ -138,21 +133,19 @@ namespace den0bot.DB
 		{
 			if (Chats.All(x => x.Id != chatID))
 			{
-				await using (var db = new Database())
+				await using var db = new Database();
+				var chat = new Chat
 				{
-					var chat = new Chat
-					{
-						Id = chatID,
-						DisableAnnouncements = false,
-						DisableEvents = true,
-						Locale = "ru"
-					};
-					Chats.Add(chat);
-					await db.Chats.AddAsync(chat);
-					await db.SaveChangesAsync();
+					Id = chatID,
+					DisableAnnouncements = false,
+					DisableEvents = true,
+					Locale = "ru"
+				};
+				Chats.Add(chat);
+				await db.Chats.AddAsync(chat);
+				await db.SaveChangesAsync();
 
-					Log.Information($"Added chat '{chatID}' to the chat list");
-				}
+				Log.Information($"Added chat '{chatID}' to the chat list");
 			}
 		}
 

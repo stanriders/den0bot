@@ -1,4 +1,4 @@
-﻿// den0bot (c) StanR 2020 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -11,9 +11,9 @@ namespace den0bot.DB.Types
 		[Key]
 		public int Id { get; set; }
 
-		public string Link { get; set; }
+		public required string Link { get; set; }
 
-		public long ChatID { get; set; }
+		public required long ChatID { get; set; }
 
 		public int Rating { get; set; }
 
