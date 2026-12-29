@@ -33,12 +33,10 @@ namespace den0bot.Modules.Osu
 			if (beatmapBytes == null)
 				return null;
 
-			var beatmapTempFile = Path.GetTempFileName();
-			File.WriteAllBytes(beatmapTempFile, beatmapBytes);
-
-			var diffcalc = ruleset.CreateDifficultyCalculator(new FlatWorkingBeatmap(beatmapTempFile));
+			var diffcalc = ruleset.CreateDifficultyCalculator(LoadBeatmap(beatmapBytes));
 			return diffcalc.Calculate(mods);
 		}
+
 		public static DifficultyAttributes? CalculateDifficulty(APIMod[] mods, Beatmap beatmap)
 		{
 			var ruleset = GetRuleset(beatmap.RulesetID);
@@ -46,11 +44,24 @@ namespace den0bot.Modules.Osu
 			if (beatmapBytes == null)
 				return null;
 
-			var beatmapTempFile = Path.GetTempFileName();
-			File.WriteAllBytes(beatmapTempFile, beatmapBytes);
-
-			var diffcalc = ruleset.CreateDifficultyCalculator(new FlatWorkingBeatmap(beatmapTempFile));
+			var diffcalc = ruleset.CreateDifficultyCalculator(LoadBeatmap(beatmapBytes));
 			return diffcalc.Calculate(mods.Select(x=> x.ToMod(ruleset)));
+		}
+
+		private static FlatWorkingBeatmap LoadBeatmap(byte[] beatmapBytes)
+		{
+			var beatmapTempFile = Path.GetTempFileName();
+			try
+			{
+				File.WriteAllBytes(beatmapTempFile, beatmapBytes);
+
+				// the whole file is read in the constructor so we don't need it afterwards
+				return new FlatWorkingBeatmap(beatmapTempFile);
+			}
+			finally
+			{
+				File.Delete(beatmapTempFile);
+			}
 		}
 
 		public static double? CalculatePerformance(double accuracy, Mod[] mods, DifficultyAttributes attributes, Beatmap beatmap)
@@ -105,7 +116,7 @@ namespace den0bot.Modules.Osu
 			return CalculatePerformance(score, attributes, beatmap);
 		}
 
-		private static Ruleset GetRuleset(int id)
+		public static Ruleset GetRuleset(int id)
 		{
 			return id switch
 			{
@@ -393,6 +404,16 @@ namespace den0bot.Modules.Osu
 			return (double)
 				   ((6 * (countPerfect + countGreat)) + (4 * countGood) + (2 * countOk) + countMeh) /
 				   (6 * total);
+		}
+
+		public static Mod[] GetAllMods()
+		{
+			return Osu.AllMods
+				.Concat(Taiko.AllMods)
+				.Concat(Catch.AllMods)
+				.Concat(Mania.AllMods)
+				.Select(x=> x.CreateInstance())
+				.ToArray();
 		}
 	}
 }

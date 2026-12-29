@@ -1,10 +1,12 @@
 ﻿// den0bot (c) StanR 2026 - MIT License
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using den0bot.Util;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Utils;
 using Serilog;
 
 namespace den0bot.Modules.Osu.Types.V2
@@ -18,11 +20,17 @@ namespace den0bot.Modules.Osu.Types.V2
 
 		public string GetFormattedMapInfo(Mod[] mods, bool includeName = false)
 		{
+			var ruleset = PpCalculation.GetRuleset(RulesetID);
+
+			// mods from links aren't guaranteed to be using correct ruleset
+			mods = mods.Select(x => ruleset.CreateModFromAcronym(x.Acronym)).OfType<Mod>().ToArray();
+
 			string pp = string.Empty;
-			var attributes = PpCalculation.CalculateDifficulty(mods, this);
+			osu.Game.Rulesets.Difficulty.DifficultyAttributes? attributes = null;
 
 			try
 			{
+				attributes = PpCalculation.CalculateDifficulty(mods, this);
 				if (attributes != null)
 				{
 					double info100 = PpCalculation.CalculatePerformance(100, mods, attributes, this) ?? 0;
@@ -52,6 +60,7 @@ namespace den0bot.Modules.Osu.Types.V2
 			}
 
 			var apiMods = mods.Select(x => new APIMod(x)).ToArray();
+			var difficulty = ruleset.GetAdjustedDisplayDifficulty(this, mods);
 
 			switch (Ruleset.ShortName)
 			{
@@ -59,25 +68,25 @@ namespace den0bot.Modules.Osu.Types.V2
 					return
 						$"{fullName}" +
 						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
-						$"⭕️ | <b>CS:</b> {ModdedCS(mods):N2} | <b>AR:</b> {ModdedAR(apiMods):N2} | <b>OD:</b> {ModdedOD(apiMods):N2} | <b>BPM:</b> {ModdedBPM(apiMods):N2}\n" +
+						$"⭕️ | <b>CS:</b> {difficulty.CircleSize:N2} | <b>AR:</b> {difficulty.ApproachRate:N2} | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
 				case "taiko":
 					return
 						$"{fullName}" +
 						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
-						$"🥁 | <b>OD:</b> {ModdedOD(apiMods):N2} | <b>BPM:</b> {ModdedBPM(apiMods):N2}\n" +
+						$"🥁 | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
-				case "catch:":
+				case "fruits":
 					return
 						$"{fullName}" +
 						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
-						$"🍎 | <b>CS:</b> {ModdedCS(mods):N2} | <b>AR:</b> {ModdedAR(apiMods):N2} | <b>OD:</b> {ModdedOD(apiMods):N2} | <b>BPM:</b> {ModdedBPM(apiMods):N2}\n" +
+						$"🍎 | <b>CS:</b> {difficulty.CircleSize:N2} | <b>AR:</b> {difficulty.ApproachRate:N2} | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
 				case "mania":
 					return
 						$"{fullName}" +
 						$"[{DifficultyName.FilterToHTML()}] - {attributes?.StarRating:N2}* - {ModdedDrainLength(apiMods):mm\':\'ss} - {BeatmapSet?.AuthorString} - <b>{Status}</b>\n" +
-						$"🎹 | <b>Keys:</b> {CircleSize:N0} | <b>OD:</b> {ModdedOD(apiMods):N2} | <b>BPM:</b> {ModdedBPM(apiMods):N2}\n" +
+						$"🎹 | <b>Keys:</b> {CircleSize:N0} | <b>OD:</b> {difficulty.OverallDifficulty:N2} | <b>BPM:</b> {ModdedBPM(mods):N2}\n" +
 						$"{pp}";
 				default:
 					return string.Empty;
@@ -106,170 +115,15 @@ namespace den0bot.Modules.Osu.Types.V2
 				}
 			}
 		}
-		public double ModdedBPM(APIMod[] mods)
-		{
-			if (mods.Any(x=> x.Acronym is "DT" or "NC"))
-			{
-				var dt = mods.FirstOrDefault(x => x.Acronym is "DT" or "NC");
-				if (dt?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)dt.Settings["speed_change"]; 
-					return BPM * speedChange;
-				}
-				
-				return BPM * 1.5;
-			}
-			else if (mods.Any(x => x.Acronym is "HT" or "DC") )
-			{
-				var ht = mods.FirstOrDefault(x => x.Acronym == "HT");
-				if (ht?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)ht.Settings["speed_change"];
-					return BPM * speedChange;
-				}
 
-				return BPM * 0.75;
-			}
-			else
-			{
-				return BPM;
-			}
+		private double ModdedBPM(IEnumerable<Mod> mods)
+		{
+			return BPM * ModUtils.CalculateRateWithMods(mods);
 		}
 
-		public double ModdedCS(Mod[] mods)
+		private TimeSpan ModdedDrainLength(IEnumerable<Mod> mods)
 		{
-			if (mods.Any(x => x.Acronym == "HR"))
-			{
-				return CircleSize * 1.3;
-			}
-			else if (mods.Any(x => x.Acronym == "EZ"))
-			{
-				return CircleSize * 0.5;
-			}
-			else
-			{
-				return CircleSize;
-			}
-		}
-
-		public double ModdedAR(APIMod[] mods)
-		{
-			double finalAR = ApproachRate;
-
-			if (mods.Any(x => x.Acronym == "HR"))
-			{
-				finalAR = Math.Min(finalAR * 1.4, 10);
-			}
-			else if (mods.Any(x => x.Acronym == "EZ"))
-			{
-				finalAR *= 0.5;
-			}
-
-			double ms = (11700.0 - (900 * finalAR)) / 6.0;
-			if (mods.Any(x => x.Acronym is "DT" or "NC"))
-			{
-				var dt = mods.FirstOrDefault(x => x.Acronym is "DT" or "NC");
-				if (dt?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)dt.Settings["speed_change"];
-					ms /= speedChange;
-				}
-				else
-				{
-					ms /= 1.5;
-				}
-
-				finalAR = (11700.0 - (6 * ms)) / 900.0;
-			}
-			else if (mods.Any(x => x.Acronym is "HT" or "DC"))
-			{
-				var ht = mods.FirstOrDefault(x => x.Acronym == "HT");
-				if (ht?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)ht.Settings["speed_change"];
-					ms /= speedChange;
-				}
-				else
-				{
-					ms /= 0.75;
-				}
-
-				finalAR = (11700.0 - (6 * ms)) / 900.0;
-			}
-
-			return finalAR;
-		}
-
-		public double ModdedOD(APIMod[] mods)
-		{
-			double finalOD = OverallDifficulty;
-
-			if (mods.Any(x => x.Acronym == "HR"))
-			{
-				finalOD = Math.Min(finalOD * 1.4, 10);
-			}
-			else if (mods.Any(x => x.Acronym == "EZ"))
-			{
-				finalOD *= 0.5;
-			}
-
-			double ms = 79.5 - (6 * finalOD);
-			if (mods.Any(x => x.Acronym is "DT" or "NC"))
-			{
-				var dt = mods.FirstOrDefault(x => x.Acronym is "DT" or "NC");
-				if (dt?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)dt.Settings["speed_change"];
-					finalOD = (79.5 - ms / speedChange) / 6;
-				}
-				else
-				{
-					finalOD = (79.5 - (ms / 1.5)) / 6;
-				}
-			}
-			else if (mods.Any(x => x.Acronym is "HT" or "DC"))
-			{
-				var ht = mods.FirstOrDefault(x => x.Acronym == "HT");
-				if (ht?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)ht.Settings["speed_change"];
-					finalOD = (79.5 - ms / speedChange) / 6;
-				}
-				else
-				{
-					finalOD = (79.5 - (ms / 0.75)) / 6;
-				}
-			}
-			return finalOD;
-		}
-
-		public TimeSpan ModdedDrainLength(APIMod[] mods)
-		{
-			if (mods.Any(x => x.Acronym is "DT" or "NC"))
-			{
-				var dt = mods.FirstOrDefault(x => x.Acronym is "DT" or "NC");
-				if (dt?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)dt.Settings["speed_change"];
-					return TimeSpan.FromMilliseconds((long)(Length / speedChange));
-				}
-
-				return TimeSpan.FromMilliseconds((long)(Length / 1.5));
-			}
-
-			if (mods.Any(x => x.Acronym is "HT" or "DC"))
-			{
-				var ht = mods.FirstOrDefault(x => x.Acronym is "HT" or "DC");
-				if (ht?.Settings?.ContainsKey("speed_change") ?? false)
-				{
-					var speedChange = (double)ht.Settings["speed_change"];
-					return TimeSpan.FromMilliseconds((long)(Length / speedChange));
-				}
-
-				return TimeSpan.FromMilliseconds((long)(Length / 0.75));
-			}
-
-			return TimeSpan.FromMilliseconds(Length);
+			return TimeSpan.FromMilliseconds(Length / ModUtils.CalculateRateWithMods(mods));
 		}
 	}
 }

@@ -93,10 +93,9 @@ namespace den0bot.Modules.Osu.Parsers
 			for (var i = 0; i < modString.Length; i += 2)
 			{
 				var acronym = modString.Substring(i, 2).ToUpperInvariant();
-				var mod = PpCalculation.Osu.AllMods
-					.Where(x => x.Acronym == acronym)
-					.Select(x=> x.CreateInstance())
-					.FirstOrDefault();
+				var mod = PpCalculation
+					.GetAllMods()
+					.FirstOrDefault(x => x.Acronym == acronym);
 
 				if (mod != null)
 				{
