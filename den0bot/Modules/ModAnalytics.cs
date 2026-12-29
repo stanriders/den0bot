@@ -1,6 +1,7 @@
-﻿// den0bot (c) StanR 2021 - MIT License
+﻿// den0bot (c) StanR 2026 - MIT License
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using den0bot.Analytics.Data;
 using den0bot.Analytics.Data.Types;
@@ -68,18 +69,38 @@ namespace den0bot.Modules
 		{
 			if (!messageBuffer.IsEmpty && nextFlush < DateTime.Now)
 			{
-				Flush();
 				nextFlush = DateTime.Now.AddMinutes(buffer_flush_interval);
+				Flush();
 			}
 		}
 
 		private static void Flush()
 		{
-			using var db = new AnalyticsDatabase();
-			db.Messages.AddRange(messageBuffer);
-			db.SaveChanges();
-			messageBuffer.Clear();
+			// messages can still be added to the buffer while we're saving
+			var messages = new List<Message>();
+			while (messageBuffer.TryTake(out var message))
+				messages.Add(message);
 
+			if (messages.Count == 0)
+				return;
+
+			try
+			{
+				using var db = new AnalyticsDatabase();
+				db.Messages.AddRange(messages);
+				db.SaveChanges();
+			}
+			catch (Exception)
+			{
+				// put everything back so it'll be saved on the next flush
+				foreach (var message in messages)
+				{
+					message.Id = 0;
+					messageBuffer.Add(message);
+				}
+
+				throw;
+			}
 		}
 
 		public static void AddCommand(Telegram.Bot.Types.Message msg)
