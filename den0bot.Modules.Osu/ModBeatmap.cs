@@ -88,34 +88,43 @@ namespace den0bot.Modules.Osu
 
 		public async Task<string> ReceiveCallback(CallbackQuery callback)
 		{
-			var sentMap = ChatBeatmapCache.GetSentMap(callback.Message!.MessageId);
-			if (callback.Data == "preview" && sentMap?.BeatmapSetId is not null)
+			if (callback.Data != "preview" || callback.Message == null)
+				return string.Empty;
+
+			var sentMap = ChatBeatmapCache.GetSentMap(callback.Message.MessageId);
+			if (sentMap == null)
+				return string.Empty;
+
+			await API.AnswerCallbackQuery(callback.Id, "Ща всё будет");
+
+			var tempFile = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+			var mp3File = $"{tempFile}.mp3";
+			var oggFile = $"{tempFile}.ogg";
+
+			try
 			{
-				await API.AnswerCallbackQuery(callback.Id, "Ща всё будет");
+				var data = await Web.DownloadBytes($"https://b.ppy.sh/preview/{sentMap.BeatmapSetId}.mp3");
+				await File.WriteAllBytesAsync(mp3File, data);
 
-				try
-				{
-					var data = await Web.DownloadBytes($"https://b.ppy.sh/preview/{sentMap.BeatmapSetId}.mp3");
-					await File.WriteAllBytesAsync($"./{sentMap.BeatmapSetId}.mp3", data);
+				await new Engine("ffmpeg")
+					.ConvertAsync(new FFmpeg.NET.InputFile(mp3File), new OutputFile(oggFile), CancellationToken.None);
 
-					await new Engine("ffmpeg")
-						.ConvertAsync(new FFmpeg.NET.InputFile($"./{sentMap.BeatmapSetId}.mp3"), new OutputFile($"./{sentMap.BeatmapSetId}.ogg"), CancellationToken.None);
-
-					await using (FileStream fs = File.Open($"./{sentMap.BeatmapSetId}.ogg", FileMode.Open, FileAccess.Read))
-						await API.SendVoice(new InputFileStream(fs), callback.Message.Chat.Id, replyToId: callback.Message.MessageId, duration: 10);
-
-					File.Delete($"./{sentMap.BeatmapSetId}.mp3");
-					File.Delete($"./{sentMap.BeatmapSetId}.ogg");
-				}
-				catch (Exception e)
-				{
-					logger.LogError(e.InnerMessageIfAny());
-					return string.Empty;
-				}
-
-				await API.EditMediaCaption(callback.Message.Chat.Id, callback.Message.MessageId,
-					callback.Message.Caption, parseMode: Telegram.Bot.Types.Enums.ParseMode.Html);
+				await using var fs = File.Open(oggFile, FileMode.Open, FileAccess.Read);
+				await API.SendVoice(new InputFileStream(fs), callback.Message.Chat.Id, replyToId: callback.Message.MessageId, duration: 10);
 			}
+			catch (Exception e)
+			{
+				logger.LogError(e.InnerMessageIfAny());
+				return string.Empty;
+			}
+			finally
+			{
+				File.Delete(mp3File);
+				File.Delete(oggFile);
+			}
+
+			await API.EditMediaCaption(callback.Message.Chat.Id, callback.Message.MessageId,
+				callback.Message.Caption, parseMode: Telegram.Bot.Types.Enums.ParseMode.Html);
 
 			return string.Empty;
 		}
