@@ -40,7 +40,7 @@ namespace den0bot.Modules.Osu.Parsers
 				// 5 - mods
 
 				bool isNew = regexGroups[1].Value != "b" && regexGroups[1].Value != "s"; // are we using new website or not
-				bool isSet = (regexGroups[1].Value == "beatmapsets" && regexGroups.Count(x => x.Success) < 4) || regexGroups[1].Value == "s";
+				bool isSet = (regexGroups[1].Value == "beatmapsets" && !regexGroups[4].Success) || regexGroups[1].Value == "s";
 
 				var mods = ConvertToMods(regexGroups[5].Value);
 				var mode = Mode.Osu;
@@ -86,11 +86,15 @@ namespace den0bot.Modules.Osu.Parsers
 
 		private static Mod[] ConvertToMods(string modString)
 		{
+			if (modString.Length % 2 != 0)
+				return Array.Empty<Mod>();
+
 			var mods = new List<Mod>();
 			for (var i = 0; i < modString.Length; i += 2)
 			{
+				var acronym = modString.Substring(i, 2).ToUpperInvariant();
 				var mod = PpCalculation.Osu.AllMods
-					.Where(x => x.Acronym == modString.Substring(i, 2))
+					.Where(x => x.Acronym == acronym)
 					.Select(x=> x.CreateInstance())
 					.FirstOrDefault();
 
