@@ -159,7 +159,7 @@ namespace den0bot.Modules.Osu
 				// maps are sent as photos so they only have a caption
 				var replyText = message.ReplyToMessage.Text ?? message.ReplyToMessage.Caption;
 
-				var sentMap = ChatBeatmapCache.GetSentMap(message.Chat.Id, message.ReplyToMessage.MessageId);
+				var sentMap = ChatBeatmapCache.GetSentMap(message.ReplyToMessage.MessageId);
 				if (sentMap != null)
 					mapId = sentMap.BeatmapId;
 				else if (replyText != null && replyText.Contains(".ppy.sh"))
